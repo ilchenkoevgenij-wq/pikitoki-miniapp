@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Pikitoki — Развивашки и помощник</title>
+  <script src="https://st.max.ru/js/max-web-app.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=6" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Шапка -->
+    <header class="app-header">
+      <div class="brand-row">
+        <div class="brand-badge">
+          <span class="brand-dot"></span>
+          <span class="brand-title">Pikitoki</span>
+        </div>
+        <div class="header-right">
+          <div id="total-stars" class="stars-pill" aria-label="Звёздочки">⭐ 0</div>
+          <button id="sound-toggle" class="icon-pill" type="button" aria-label="Звук">
+            <span id="sound-icon">🔊</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="app-main">
+      <!-- ВКЛАДКА 1: ИГРЫ -->
+      <section id="tab-play" class="tab-view active" aria-label="Игры">
+        <!-- Хаб-плитка всех игр -->
+        <div id="games-hub" class="games-hub">
+          <div class="hub-intro">
+            <h1 class="hub-title">Во что поиграем?</h1>
+            <p class="hub-sub">Развивающие игры для малышей без рекламы</p>
+          </div>
+          <div id="games-grid" class="games-grid"></div>
+        </div>
+
+        <!-- Экран выбранной игры -->
+        <div id="game-stage" class="game-stage hidden">
+          <div class="stage-bar">
+            <button id="back-to-hub" class="back-btn" type="button">‹ Все игры</button>
+            <div id="stage-title" class="stage-title"></div>
+            <div id="stage-score" class="stage-score hidden">⭐ 0</div>
+            <button id="kid-lock-btn" class="kid-lock-btn" type="button" aria-label="Детский замок">
+              <span class="kid-lock-fill" id="kid-lock-fill"></span>
+              <span class="kid-lock-lbl" id="kid-lock-lbl">🔓</span>
+            </button>
+          </div>
+
+          <!-- Выбор набора (для нажималки / угадайки / чей малыш) -->
+          <div id="pack-pills" class="pack-pills" role="tablist"></div>
+
+          <!-- Баннер для «Угадай звук» -->
+          <div id="quiz-banner" class="quiz-banner hidden">
+            <button id="quiz-replay" class="quiz-play-btn" type="button">
+              <span class="quiz-wave">🔊</span>
+              <span id="quiz-prompt-text">Кто это говорит? Послушай!</span>
+            </button>
+          </div>
+
+          <!-- Контейнер игры «Чей малыш?» и мини-игр -->
+          <div id="babies-stage" class="babies-stage hidden"></div>
+          <div id="custom-game-stage" class="custom-game-stage hidden"></div>
+
+          <!-- Сетка 3D-карточек (для нажималки и угадайки) -->
+          <div id="cards-grid" class="cards-grid"></div>
+        </div>
+
+        <!-- Плашка активной фразы -->
+        <div id="speech-toast" class="speech-toast hidden" aria-live="polite">
+          <span id="speech-toast-text"></span>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 2: ДЛЯ МАМЫ -->
+      <section id="tab-mom" class="tab-view" aria-label="Для мамы">
+        <div id="mom-content" class="mom-content"></div>
+      </section>
+    </main>
+
+    <!-- Нижняя навигация -->
+    <nav class="bottom-nav" aria-label="Навигация">
+      <button class="nav-btn active" data-tab="play" type="button">
+        <span class="nav-ico">🎮</span>
+        <span class="nav-lbl">Игры</span>
+      </button>
+      <button class="nav-btn" data-tab="mom" type="button">
+        <span class="nav-ico">💛</span>
+        <span class="nav-lbl">Для мамы</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Модальное окно подписки на канал -->
+  <div id="sub-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button id="sub-close" class="modal-close" type="button" aria-label="Закрыть">✕</button>
+      <div class="modal-emoji">🎁</div>
+      <h2 class="modal-title" id="sub-title">Откройте набор бесплатно!</h2>
+      <p class="modal-desc">
+        Подпишитесь на канал <strong>Pikitoki | Развитие малышей</strong> — откроются все дополнительные наборы карточек, сказки на ночь и PDF-игры.
+      </p>
+      <div class="modal-actions">
+        <button id="sub-open-channel" class="btn-primary" type="button">
+          Перейти в канал Pikitoki
+        </button>
+        <button id="sub-check-btn" class="btn-secondary" type="button">
+          Я уже подписан — проверить
+        </button>
+      </div>
+      <p id="sub-status" class="modal-status"></p>
+    </div>
+  </div>
+
+  <script src="js/data.js?v=5"></script>
+  <script src="js/platform.js?v=5"></script>
+  <script src="js/audio.js?v=4"></script>
+  <script src="js/game_flashlight.js?v=4"></script>
+  <script src="js/game_shadow.js?v=4"></script>
+  <script src="js/game_memory.js?v=4"></script>
+  <script src="js/game_opposites.js?v=4"></script>
+  <script src="js/game_nightlight.js?v=4"></script>
+  <script src="js/game.js?v=5"></script>
+  <script src="js/mom.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
+</body>
+</html>

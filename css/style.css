@@ -1,0 +1,1604 @@
+@font-face {
+  font-family: 'Nunito';
+  src: url('../fonts/Nunito.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --bg: #FFF9F0;
+  --surface: #FFFFFF;
+  --text: #2B2420;
+  --muted: #7C6E66;
+  --accent: #FF8A2B;
+  --accent-dark: #E86F12;
+  --accent-soft: #FFF0DF;
+  --green: #22C55E;
+  --red: #EF4444;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --shadow-card: 0 8px 20px rgba(74, 46, 22, 0.08);
+  --shadow-pop: 0 12px 28px rgba(255, 138, 43, 0.25);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 90;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: 520px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.app-header {
+  padding: 12px 16px 8px;
+  flex-shrink: 0;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  padding: 7px 14px;
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(74, 46, 22, 0.07);
+}
+
+.brand-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF9F43, #FF5E57);
+}
+
+.brand-title {
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.icon-pill {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: var(--surface);
+  box-shadow: 0 4px 12px rgba(74, 46, 22, 0.08);
+  font-size: 18px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.15s ease;
+}
+
+.icon-pill:active {
+  transform: scale(0.9);
+}
+
+.app-main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 14px 20px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tab-view {
+  display: none;
+}
+
+.tab-view.active {
+  display: block;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Переключатель режимов и наборов */
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: #F4EAE0;
+  padding: 5px;
+  border-radius: 18px;
+  margin-bottom: 12px;
+}
+
+.mode-btn {
+  border: none;
+  background: transparent;
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.mode-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 4px 12px rgba(74, 46, 22, 0.08);
+}
+
+.pack-pills {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+  scrollbar-width: none;
+}
+
+.pack-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.pack-pill {
+  flex-shrink: 0;
+  border: 2px solid transparent;
+  background: var(--surface);
+  padding: 7px 11px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  box-shadow: 0 3px 10px rgba(74, 46, 22, 0.06);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.pack-pill:active {
+  transform: scale(0.95);
+}
+
+.pack-pill.active {
+  background: var(--accent);
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(255, 138, 43, 0.32);
+}
+
+.pack-pill.locked {
+  opacity: 0.85;
+  background: #F6EFE7;
+}
+
+/* Баннер квиза */
+.quiz-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.quiz-play-btn {
+  flex: 1;
+  border: none;
+  background: linear-gradient(135deg, #FF9F43, #FF7A1A);
+  color: #FFFFFF;
+  padding: 13px 16px;
+  border-radius: 18px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: var(--shadow-pop);
+  transition: transform 0.15s ease;
+}
+
+.quiz-play-btn:active {
+  transform: scale(0.97);
+}
+
+.quiz-wave {
+  font-size: 20px;
+}
+
+.quiz-score {
+  background: var(--surface);
+  padding: 12px 14px;
+  border-radius: 16px;
+  font-weight: 900;
+  font-size: 15px;
+  box-shadow: var(--shadow-card);
+  white-space: nowrap;
+}
+
+/* Сетка 3D-карточек */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.animal-card {
+  position: relative;
+  border: 3px solid #FFFFFF;
+  border-radius: var(--radius-lg);
+  padding: 10px 10px 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.animal-card:active {
+  transform: scale(0.94);
+}
+
+.animal-card.popping {
+  transform: scale(1.05);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-pop);
+  z-index: 2;
+}
+
+.animal-card.correct {
+  border-color: var(--green);
+  box-shadow: 0 10px 24px rgba(34, 197, 94, 0.3);
+}
+
+.animal-card.wrong {
+  animation: card-shake 0.36s ease;
+  border-color: var(--red);
+}
+
+@keyframes card-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  75% { transform: translateX(7px); }
+}
+
+.card-img-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #FFF9F0;
+  margin-bottom: 8px;
+}
+
+.card-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card-name {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text);
+  line-height: 1.15;
+}
+
+.card-sound {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent-dark);
+  background: rgba(255, 255, 255, 0.78);
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+/* Тост с фразой */
+.speech-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(82px + var(--safe-bottom));
+  transform: translateX(-50%);
+  background: rgba(43, 36, 32, 0.92);
+  color: #FFFFFF;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+  z-index: 40;
+}
+
+/* Раздел «Для мамы» */
+.mom-section {
+  margin-bottom: 20px;
+}
+
+.mom-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 10px 2px;
+}
+
+.mom-heading h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.mom-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.helpers-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.helper-card {
+  border: 2px solid #FFFFFF;
+  border-radius: 18px;
+  padding: 12px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+
+.helper-card:active {
+  transform: scale(0.96);
+}
+
+.helper-card.playing {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-pop);
+}
+
+.helper-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.helper-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  object-fit: contain;
+  background: rgba(255, 255, 255, 0.8);
+  padding: 3px;
+}
+
+.helper-play-pill {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+}
+
+.helper-name {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.helper-task {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+/* Списки сказок и PDF */
+.list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.list-row {
+  width: 100%;
+  border: none;
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  box-shadow: 0 4px 12px rgba(74, 46, 22, 0.06);
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.15s ease;
+}
+
+.list-row:active {
+  transform: scale(0.98);
+}
+
+.list-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.list-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.list-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.list-meta {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.list-arrow {
+  font-size: 16px;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+/* Стриминги */
+.stream-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.stream-btn {
+  border: none;
+  border-radius: 14px;
+  padding: 12px 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s ease;
+}
+
+.stream-btn:active {
+  transform: scale(0.96);
+}
+
+/* Нижняя навигация */
+.bottom-nav {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 8px 16px calc(10px + var(--safe-bottom));
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(74, 46, 22, 0.08);
+}
+
+.nav-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 12px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: inherit;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.nav-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.nav-ico {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.nav-lbl {
+  font-size: 12px;
+  font-weight: 900;
+}
+
+/* Модалка подписки */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 22, 16, 0.55);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 80;
+}
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  background: var(--surface);
+  border-radius: 26px;
+  padding: 24px 20px 20px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: #F4EAE0;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.modal-emoji {
+  font-size: 44px;
+  margin-bottom: 8px;
+}
+
+.modal-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.modal-desc {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-primary, .btn-secondary {
+  width: 100%;
+  border: none;
+  border-radius: 16px;
+  padding: 13px 16px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #FF9F43, #FF7A1A);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-pop);
+}
+
+.btn-secondary {
+  background: #F4EAE0;
+  color: var(--text);
+}
+
+.modal-status {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent-dark);
+  min-height: 18px;
+}
+
+/* Хаб-плитка игр */
+.hub-intro {
+  margin: 2px 2px 14px;
+}
+
+.hub-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.hub-sub {
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.game-tile {
+  position: relative;
+  min-width: 0;
+  border: 3px solid #FFFFFF;
+  border-radius: 22px;
+  padding: 12px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: inherit;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+
+.game-tile:active {
+  transform: scale(0.95);
+}
+
+.game-tile.wide {
+  grid-column: span 2;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+}
+
+.game-tile.soon {
+  grid-column: span 2;
+  background: #F6EFE7;
+  border-style: dashed;
+  border-color: #E2D5C8;
+  box-shadow: none;
+  cursor: default;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+}
+
+.tile-thumb {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.7);
+  flex-shrink: 0;
+}
+
+.game-tile.wide .tile-thumb {
+  width: 96px;
+  height: 96px;
+}
+
+.tile-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tile-badge {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--accent-dark);
+  font-size: 11px;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.tile-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tile-title {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--text);
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+
+.tile-desc {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+/* Шапка внутри игры */
+.stage-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.back-btn {
+  border: none;
+  background: var(--surface);
+  color: var(--text);
+  padding: 8px 13px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  box-shadow: 0 3px 10px rgba(74, 46, 22, 0.07);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.back-btn:active {
+  transform: scale(0.95);
+}
+
+.stage-title {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stage-score {
+  background: var(--surface);
+  padding: 7px 12px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 900;
+  box-shadow: 0 3px 10px rgba(74, 46, 22, 0.07);
+  flex-shrink: 0;
+}
+
+/* Игра «Чей малыш?» */
+.babies-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mama-card {
+  background: var(--surface);
+  border: 3px solid #FFFFFF;
+  border-radius: 24px;
+  padding: 14px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.mama-img {
+  width: 112px;
+  height: 112px;
+  border-radius: 18px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.mama-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.mama-q {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent-dark);
+  margin-bottom: 3px;
+}
+
+.mama-name {
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--text);
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+
+.mama-say-btn {
+  border: none;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.babies-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.babies-options .animal-card {
+  padding: 8px 7px 10px;
+}
+
+.babies-options .card-name {
+  font-size: 13.5px;
+  text-align: center;
+}
+
+/* Встроенный плеер сказок на ночь */
+.story-player {
+  background: linear-gradient(135deg, #2A2540, #3A325C);
+  color: #FFFFFF;
+  border-radius: 18px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  box-shadow: 0 8px 20px rgba(42, 37, 64, 0.24);
+}
+
+.sp-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.sp-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: #FF9F43;
+  color: #FFFFFF;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sp-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.sp-title {
+  font-size: 14px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sp-hint {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.72);
+  font-weight: 700;
+}
+
+.sp-tg-btn {
+  border: none;
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sp-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sp-range {
+  flex: 1;
+  accent-color: #FF9F43;
+  height: 4px;
+}
+
+.sp-time {
+  font-size: 11px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.8);
+  min-width: 72px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.story-row {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 4px 12px rgba(74, 46, 22, 0.06);
+  border: 2px solid transparent;
+  transition: border-color 0.2s ease;
+}
+
+.story-row.playing {
+  border-color: var(--accent);
+}
+
+.story-main {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.story-play-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #2E2847;
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.story-row.playing .story-play-ico {
+  background: var(--accent);
+}
+
+.story-tg-mini {
+  border: none;
+  background: #F4EAE0;
+  color: var(--text);
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Звёздочки в шапке и Детский замок */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stars-pill {
+  background: var(--surface);
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--text);
+  box-shadow: 0 4px 12px rgba(74, 46, 22, 0.08);
+  font-variant-numeric: tabular-nums;
+}
+
+.kid-lock-btn {
+  position: relative;
+  overflow: hidden;
+  border: none;
+  background: var(--surface);
+  color: var(--text);
+  padding: 7px 11px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 0 3px 10px rgba(74, 46, 22, 0.07);
+  cursor: pointer;
+  flex-shrink: 0;
+  touch-action: none;
+}
+
+.kid-lock-btn.locked {
+  background: #2B2420;
+  color: #FFFFFF;
+  padding: 7px 13px;
+}
+
+.kid-lock-fill {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background: var(--accent);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.kid-lock-lbl {
+  position: relative;
+  z-index: 1;
+}
+
+body.kid-locked .bottom-nav,
+body.kid-locked .app-header,
+body.kid-locked #back-to-hub,
+body.kid-locked .pack-pill.locked {
+  display: none !important;
+}
+
+/* Вкладка «Для мамы»: умная карточка + плитка 2x2 */
+.smart-card {
+  width: 100%;
+  border: 3px solid #FFFFFF;
+  border-radius: 22px;
+  padding: 14px 15px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.15s ease;
+}
+
+.smart-card:active {
+  transform: scale(0.97);
+}
+
+.smart-ico {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.85);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.smart-kicker {
+  font-size: 11.5px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-dark);
+}
+
+.smart-title {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text);
+  margin-top: 2px;
+}
+
+.smart-sub {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.mom-hub-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.mom-tile {
+  border: 3px solid #FFFFFF;
+  border-radius: 22px;
+  padding: 16px 14px;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.15s ease;
+}
+
+.mom-tile:active {
+  transform: scale(0.95);
+}
+
+.mom-tile-ico {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.85);
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+}
+
+.mom-tile-title {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text);
+  line-height: 1.15;
+}
+
+.mom-tile-meta {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* Кнопка автоперехода в плеере сказок */
+.sp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  gap: 8px;
+}
+
+.sp-auto-btn {
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.8);
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.sp-auto-btn.on {
+  background: rgba(255, 159, 67, 0.28);
+  color: #FFD09B;
+}
+
+/* Широкая плитка «Разборы для родителей» и видеокарточки */
+.mom-tile.wide {
+  grid-column: span 2;
+  flex-direction: row;
+  align-items: center;
+  gap: 13px;
+}
+
+.video-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.video-card {
+  background: var(--surface);
+  border: 3px solid #FFFFFF;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.video-cover-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #F4EAE0;
+}
+
+.video-cover-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.video-dur {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  background: rgba(25, 20, 18, 0.82);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.video-body {
+  padding: 13px 14px 14px;
+}
+
+.video-title {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--text);
+  line-height: 1.25;
+  margin-bottom: 5px;
+}
+
+.video-summary {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+
+.video-actions {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 8px;
+}
+
+.video-watch-btn,
+.video-pdf-btn {
+  border: none;
+  border-radius: 13px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.video-watch-btn {
+  background: linear-gradient(135deg, #FF9F43, #FF7A1A);
+  color: #FFFFFF;
+  box-shadow: 0 5px 14px rgba(255, 138, 43, 0.28);
+}
+
+.video-pdf-btn {
+  background: #F4EAE0;
+  color: var(--text);
+}
+
+/* Новые мини-игры: Фонарик, Тень, Мемори, Противоположности, Ночник */
+.fl-wrap, .nl-wrap, .shadow-stage, .opp-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fl-hint, .nl-hint, .opp-question {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 11px 14px;
+  font-size: 14.5px;
+  font-weight: 900;
+  text-align: center;
+  color: var(--text);
+  box-shadow: 0 4px 12px rgba(74, 46, 22, 0.06);
+}
+
+.fl-arena {
+  position: relative;
+  width: 100%;
+  height: 390px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #233356, #0E1529);
+  box-shadow: var(--shadow-card);
+  touch-action: none;
+}
+
+.fl-hero {
+  position: absolute;
+  width: 148px;
+  height: 148px;
+  transform: translate(-50%, -50%);
+  border-radius: 24px;
+  object-fit: cover;
+  pointer-events: none;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+}
+
+.fl-dark {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.fl-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  background: #FF8A2B;
+  color: #FFFFFF;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 900;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+}
+
+.fl-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.fl-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #E2D5C8;
+}
+
+.fl-dot.done { background: var(--green); }
+.fl-dot.now { background: var(--accent); transform: scale(1.25); }
+
+/* Ночник-снежинки */
+.nl-canvas {
+  width: 100%;
+  height: 430px;
+  border-radius: 24px;
+  display: block;
+  background: #060814;
+  box-shadow: 0 12px 28px rgba(6, 8, 20, 0.35);
+  touch-action: none;
+}
+
+/* Угадай по тени */
+.shadow-box {
+  background: var(--surface);
+  border: 3px solid #FFFFFF;
+  border-radius: 24px;
+  padding: 14px;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+
+.shadow-q {
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--accent-dark);
+  margin-bottom: 10px;
+}
+
+.shadow-img {
+  width: 170px;
+  height: 170px;
+  object-fit: contain;
+  border-radius: 18px;
+  transition: transform 0.25s ease;
+}
+
+.shadow-img.revealed {
+  transform: scale(1.06);
+}
+
+/* Мемори */
+.mem-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mem-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.mem-card {
+  perspective: 700px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  aspect-ratio: 1 / 1;
+  cursor: pointer;
+}
+
+.mem-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.38s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.mem-card.flipped .mem-inner,
+.mem-card.matched .mem-inner {
+  transform: rotateY(180deg);
+}
+
+.mem-front, .mem-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  backface-visibility: hidden;
+  border: 3px solid #FFFFFF;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.mem-front {
+  background: linear-gradient(135deg, #FF9F43, #FF7A1A);
+  display: grid;
+  place-items: center;
+  font-size: 40px;
+}
+
+.mem-back {
+  transform: rotateY(180deg);
+  background: #FFFFFF;
+}
+
+.mem-back img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mem-card.matched .mem-back {
+  border-color: var(--green);
+}
+
+/* Противоположности */
+.opp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Полноэкранная сцена фонарика, кнопки озвучки подсказок и счётчик снежинок */
+.speak-pill {
+  width: 100%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.speak-ico {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.speak-inline {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fl-arena.full-scene {
+  height: 440px;
+}
+
+.fl-scene-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.nl-top-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nl-top-row .nl-hint {
+  flex: 1;
+}
+
+.nl-counter {
+  background: var(--surface);
+  padding: 11px 14px;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--text);
+  box-shadow: 0 4px 12px rgba(74, 46, 22, 0.06);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Индикаторы заслуженных дневных звёзд */
+.stage-score.done {
+  background: #FEF3C7;
+  color: #B45309;
+  border: 1.5px solid #F59E0B;
+}
+.tile-star-done {
+  background: #FEF3C7 !important;
+  color: #B45309 !important;
+  border: 1.5px solid #F59E0B;
+}
